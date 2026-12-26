@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مبادرة مُيسّر – نظم المعلومات الإدارية</title>
+    <!-- تحميل خط Cairo من Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- تحميل Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Cairo', sans-serif; }
+        /* انتقالات ناعمة للبطاقات والأزرار */
+        .card-hover { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+        .card-hover:hover { transform: translateY(-3px); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-300">
+
+    <!-- ================= الشريط العلوي (Navbar) ================= -->
+    <header class="sticky top-0 z-40 bg-gradient-to-l from-indigo-950 via-purple-950 to-slate-900 text-white shadow-lg border-b border-purple-800/40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap items-center justify-between gap-3 py-3.5">
+                <!-- الشعار والعنوان -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="showView('courses')">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-500 flex items-center justify-center shadow-md">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-black leading-tight tracking-tight">مبادرة مُيسّر</h1>
+                        <p class="text-[11px] sm:text-xs text-purple-200/90 font-semibold">نظم المعلومات الإدارية</p>
+                    </div>
+                </div>
+
+                <!-- أزرار التنقل -->
+                <nav class="flex flex-wrap items-center gap-2">
+                    <button onclick="showView('courses')" id="nav-courses" class="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-purple-600 hover:bg-purple-500 text-white transition shadow-sm flex items-center gap-1.5">
+                        <span>📚</span> <span>المواد</span>
+                    </button>
+                    <button onclick="showView('stars')" id="nav-stars" class="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-amber-300 transition flex items-center gap-1.5">
+                        <span>⭐</span> <span>لوحة النجوم</span>
+                        <span id="header-stars-badge" class="bg-amber-400/20 text-amber-200 px-1.5 py-0.5 rounded-lg text-[11px]">0</span>
+                    </button>
+                    <button onclick="exportData()" class="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-white transition flex items-center gap-1.5">
+                        <span>⬇️</span> <span class="hidden sm:inline">تصدير</span>
+                    </button>
+                    <label class="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-white transition flex items-center gap-1.5 cursor-pointer">
+                        <span>⬆️</span> <span class="hidden sm:inline">استيراد</span>
+                        <input type="file" accept=".json" onchange="importData(event)" class="hidden">
+                    </label>
+                    <button onclick="toggleDarkMode()" id="dark-mode-btn" title="تبديل الوضع الليلي" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">
+                        <span id="dark-mode-icon">🌙</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================= المحتوى الرئيسي ================= -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+        <!-- بانر ترحيبي أنيق -->
+        <section class="relative overflow-hidden rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3 text-center sm:text-right">
+                <div class="w-11 h-11 rounded-2xl bg-purple-100 dark:bg-purple-900/40 text-purple-600 dark:text-purple-300 flex items-center justify-center shrink-0 text-xl">
+                    💜
+                </div>
+                <p class="text-sm sm:text-base font-extrabold text-slate-800 dark:text-slate-100">
+                    الطالبة: ليلى علي – الله ييسر أمري وأمركم
+                    <span class="text-purple-600 dark:text-purple-400">• صدقة جارية عني وعن والديّ وأهلي</span>
+                </p>
+            </div>
+            <button onclick="showView('courses')" class="shrink-0 px-4 py-2 rounded-xl bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-700/60 text-amber-700 dark:text-amber-300 text-xs sm:text-sm font-extrabold hover:bg-amber-100 transition">
+                ⭐ اضغطي على أي شابتر للبدء
+            </button>
+        </section>
+
+        <!-- ================= 1. صفحة المواد الدراسية ================= -->
+        <section id="view-courses" class="space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">المواد الدراسية (الموارد)</h2>
+                    <p id="courses-stats-text" class="text-sm text-slate-500 dark:text-slate-400 font-semibold mt-1">
+                        جاري تحميل الإحصائيات...
+                    </p>
+                </div>
+                <button onclick="openAddCourseModal()" class="px-4 py-2.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white text-sm font-extrabold shadow-md shadow-purple-500/20 transition flex items-center gap-2">
+                    <span>＋</span> إضافة مادة جديدة
+                </button>
+            </div>
+
+            <!-- شبكة بطاقات المواد -->
+            <div id="courses-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- تُملأ ديناميكياً بواسطة JS -->
+            </div>
+        </section>
+
+        <!-- ================= 2. صفحة تفاصيل المادة والشباتر ================= -->
+        <section id="view-course-detail" class="hidden space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <button onclick="showView('courses')" class="px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center gap-2">
+                    <span>→</span> العودة للمواد
+                </button>
+                <button onclick="openAddChapterModal()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition shadow-sm flex items-center gap-2">
+                    <span>＋</span> إضافة شابتر للمادة
+                </button>
+            </div>
+
+            <div id="course-detail-header" class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+                <!-- عنوان ووصف المادة -->
+            </div>
+
+            <div id="chapters-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- قائمة الشباتر -->
+            </div>
+        </section>
+
+        <!-- ================= 3. صفحة الاختبار التفاعلي والمراجعة ================= -->
+        <section id="view-quiz" class="hidden space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <button onclick="backToCourse()" class="px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center gap-2">
+                    <span>→</span> العودة لشباتر المادة
+                </button>
+                <button onclick="resetQuiz()" class="px-4 py-2 rounded-xl bg-rose-50 dark:bg-rose-900/30 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-sm font-bold hover:bg-rose-100 transition">
+                    ↺ إعادة المحاولة
+                </button>
+            </div>
+
+            <!-- عنوان الشابتر -->
+            <div id="quiz-header" class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+                <h2 id="quiz-title" class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white"></h2>
+                <p id="quiz-subtitle" class="text-sm text-slate-500 dark:text-slate-400 font-semibold mt-1"></p>
+            </div>
+
+            <!-- بطاقات المراجعة البصرية والتفاعلية (تظهر للشباتر المميزة مثل OSF) -->
+            <div id="quiz-study-guide" class="hidden space-y-4"></div>
+
+            <!-- شريط التقدم والإحصائيات والمؤقت -->
+            <div id="quiz-progress-card" class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 dark:border-slate-800 space-y-3">
+                <!-- مؤقت الاختبار (02:00) -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+                    <div id="quiz-timer-box" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-700/60 font-black text-base transition-colors">
+                        <span>⏱️</span>
+                        <span id="quiz-timer-display" dir="ltr">02:00</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button id="quiz-timer-toggle" onclick="toggleQuizTimer()" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold transition shadow-sm">▶ بدء المؤقت</button>
+                        <button onclick="resetQuizTimer()" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs sm:text-sm font-bold transition">↺ ضبط 02:00</button>
+                    </div>
+                </div>
+                <div id="quiz-timeup-banner" class="hidden p-3 rounded-xl bg-rose-50 dark:bg-rose-900/30 border border-rose-300 dark:border-rose-700 text-rose-800 dark:text-rose-200 text-sm font-extrabold text-center">
+                    ⏰ انتهى الوقت المحدد (دقيقتان)! يمكنكِ مراجعة إجاباتكِ أو إعادة ضبط المؤقت والمحاولة مجدداً.
+                </div>
+
+                <!-- التقدم والدرجة -->
+                <div class="flex flex-wrap items-center justify-between gap-2 text-sm font-bold">
+                    <span id="quiz-progress-text" class="text-slate-700 dark:text-slate-300">تمت الإجابة: 0 / 0</span>
+                    <span id="quiz-score-text" class="text-emerald-600 dark:text-emerald-400">الدرجة: 0 / 0 | ⭐ 0</span>
+                </div>
+                <div class="w-full h-3 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                    <div id="quiz-progress-bar" class="h-full rounded-full bg-gradient-to-l from-emerald-500 to-indigo-500 transition-all duration-300" style="width: 0%"></div>
+                </div>
+
+                <!-- تبويبات التصفية -->
+                <div class="flex flex-wrap gap-2 pt-2">
+                    <button onclick="setQuizFilter('all')" id="filter-all" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white transition">الكل</button>
+                    <button onclick="setQuizFilter('tf')" id="filter-tf" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition">صح وخطأ</button>
+                    <button onclick="setQuizFilter('mcq')" id="filter-mcq" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition">اختيار من متعدد</button>
+                </div>
+            </div>
+
+            <!-- قائمة الأسئلة -->
+            <div id="quiz-questions-container" class="space-y-4"></div>
+        </section>
+
+        <!-- ================= 4. لوحة النجوم والإنجاز ================= -->
+        <section id="view-stars" class="hidden space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">⭐ لوحة النجوم والإنجاز</h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 font-semibold mt-1">تابعي تقدمكِ الشخصي وعدد النجوم المكتسبة في كل مادة (محفوظة تلقائياً في جهازكِ).</p>
+                </div>
+                <button onclick="resetAllProgress()" class="px-4 py-2 rounded-xl bg-rose-50 dark:bg-rose-900/30 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-sm font-bold hover:bg-rose-100 transition">
+                    🗑 إعادة تعيين التقدم
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white p-5 shadow-md">
+                    <p class="text-sm font-bold opacity-90">إجمالي النجوم</p>
+                    <p id="stats-total-stars" class="text-4xl font-black mt-1">0</p>
+                </div>
+                <div class="rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white p-5 shadow-md">
+                    <p class="text-sm font-bold opacity-90">الاختبارات المكتملة</p>
+                    <p id="stats-completed-quizzes" class="text-4xl font-black mt-1">0</p>
+                </div>
+                <div class="rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white p-5 shadow-md">
+                    <p class="text-sm font-bold opacity-90">المواد المتاحة</p>
+                    <p id="stats-total-courses" class="text-4xl font-black mt-1">0</p>
+                </div>
+            </div>
+
+            <div id="stars-courses-progress" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-4">
+                <h3 class="text-lg font-black text-slate-900 dark:text-white">شريط الإنجاز لكل مادة</h3>
+                <div id="stars-progress-list" class="space-y-4"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ================= نافذة إضافة مادة جديدة ================= -->
+    <div id="modal-add-course" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 w-full max-w-md shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+            <h3 class="text-xl font-black text-slate-900 dark:text-white">إضافة مادة دراسية جديدة</h3>
+            <input id="new-course-name" type="text" placeholder="اسم المادة (مثال: إدارة المشاريع)" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-purple-500">
+            <select id="new-course-color" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-purple-500">
+                <option value="indigo">نيلي (Indigo)</option>
+                <option value="purple">بنفسجي (Purple)</option>
+                <option value="emerald">أخضر زمردي (Emerald)</option>
+                <option value="amber">برتقالي (Amber)</option>
+                <option value="rose">وردي داكن (Rose)</option>
+                <option value="sky">أزرق سماوي (Sky)</option>
+            </select>
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button onclick="closeModal('modal-add-course')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-sm font-bold">إلغاء</button>
+                <button onclick="saveNewCourse()" class="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-sm font-bold">حفظ المادة</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= نافذة إضافة شابتر جديد ================= -->
+    <div id="modal-add-chapter" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 w-full max-w-md shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+            <h3 class="text-xl font-black text-slate-900 dark:text-white">إضافة شابتر جديد</h3>
+            <input id="new-chapter-title" type="text" placeholder="عنوان الشابتر (مثال: الفصل 1: مقدمة)" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button onclick="closeModal('modal-add-chapter')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-sm font-bold">إلغاء</button>
+                <button onclick="saveNewChapter()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">حفظ الشابتر</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= إشعار عائم (Toast) ================= -->
+    <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-slate-900 text-white text-sm font-bold shadow-xl border border-slate-700"></div>
+
+    <!-- ================= المنطق البرمجي الكامل ================= -->
+    <script>
+        // دالة مساعدة لبناء الأسئلة باختصار ووضوح
+        function makeQ(prefix, tag, list) {
+            return list.map((item, idx) => ({
+                id: `${prefix}-${idx + 1}`,
+                type: item.t || 'mcq',
+                tag: item.tag || tag,
+                question: item.q,
+                options: item.t === 'tf' ? ['صح', 'خطأ'] : item.o,
+                answer: item.a,
+                explanation: item.e || ''
+            }));
+        }
+
+        // ================= 1. ذكاء الأعمال (BI - MIS1751) =================
+        const BI_COMPREHENSIVE_50 = makeQ('bi50', 'مراجعة شاملة', [
+            // صح وخطأ (1–25)
+            { t: 'tf', tag: 'الفصل 1', q: 'التحليلات الإرشادية Prescriptive Analytics تقترح القرار أو الإجراء الأفضل.', a: 0, e: 'صحيح — التحليلات الإرشادية توصي بأفضل إجراء ممكن.' },
+            { t: 'tf', tag: 'الفصل 1', q: 'في مرحلة التصميم Design عند Simon تُحدد المشكلة لأول مرة.', a: 1, e: 'خطأ — تُحدد المشكلة في مرحلة الاستخبار Intelligence، وفي التصميم تُعدّ البدائل.' },
+            { t: 'tf', tag: 'الفصل 1', q: 'من أسباب إنشاء مستودع البيانات ألا تؤثر الاستعلامات التحليلية على أنظمة المعاملات اليومية.', a: 0, e: 'صحيح.' },
+            { t: 'tf', tag: 'الفصل 3', q: 'رقم الشعبة الدراسية بيانات نسبية Ratio.', a: 1, e: 'خطأ — هو بيانات اسمية Nominal فالرقم مجرد تسمية.' },
+            { t: 'tf', tag: 'الفصل 3', q: 'المتوسط الحسابي Mean يتأثر بالقيم المتطرفة.', a: 0, e: 'صحيح.' },
+            { t: 'tf', tag: 'الفصل 3', q: 'معالجة القيم المفقودة جزء من مرحلة تنظيف البيانات Data Cleaning.', a: 0, e: 'صحيح.' },
+            { t: 'tf', tag: 'الفصل 3', q: 'الانحدار اللوجستي Logistic Regression يُستخدم لتوقع قيمة رقمية مستمرة.', a: 1, e: 'خطأ — يُستخدم لتوقع فئة.' },
+            { t: 'tf', tag: 'الفصل 4', q: 'خاصية Nonvolatile تعني أن بيانات المستودع تُحذف وتعدل يومياً.', a: 1, e: 'خطأ — تعني أن البيانات لا تُعدل بعد تحميلها.' },
+            { t: 'tf', tag: 'الفصل 4', q: 'يبدأ منهج Inmon ببناء مستودع مؤسسي ثم تتفرع منه مخازن البيانات.', a: 0, e: 'صحيح.' },
+            { t: 'tf', tag: 'الفصل 4', q: 'تحتوي Data Lake على بيانات خام بصيغتها الأصلية.', a: 0, e: 'صحيح.' },
+            { t: 'tf', tag: 'الفصل 4', q: 'عملية Roll-up تنقل المستخدم من الإجمالي إلى التفاصيل.', a: 1, e: 'خطأ — Roll-up تنتقل إلى الإجمالي، وDrill-down إلى التفاصيل.' },
+            { t: 'tf', tag: 'الفصل 4', q: 'يحتوي جدول الحقائق Fact Table على المقاييس الرقمية ومفاتيح الأبعاد.', a: 0, e: 'صحيح.' },
+            { t: 'tf', tag: 'الفصل 4', q: 'يُعد الرسم الدائري Pie Chart أنسب رسم لعرض اتجاه المبيعات عبر السنوات.', a: 1, e: 'خطأ — الأنسب هو الرسم الخطي Line Chart.' },
+            { t: 'tf', tag: 'الفصل 4', q: 'يُفترض أن تعرض لوحة المعلومات أهم المؤشرات في شاشة واحدة.', a: 0, e: 'صحيح.' },
+            { t: 'tf', tag: 'الفصل 5', q: 'مرحلة إعداد البيانات تستهلك عادةً أكبر وقت وجهد في مشروع تنقيب البيانات.', a: 0, e: 'صحيح.' },
+            { t: 'tf', tag: 'الفصل 5', q: 'يُعد Clustering من أساليب التعلم بإشراف.', a: 1, e: 'خطأ — هو تعلم دون إشراف Unsupervised.' },
+            { t: 'tf', tag: 'الفصل 5', q: 'في k-fold Cross-validation تُقسم البيانات إلى k أجزاء متقاربة الحجم.', a: 0, e: 'صحيح.' },
+            { t: 'tf', tag: 'الفصل 5', q: 'قياس دقة النموذج على بيانات التدريب نفسها يكفي للحكم على أدائه.', a: 1, e: 'خطأ — يجب اختباره على بيانات لم تُستخدم في بنائه.' },
+            { t: 'tf', tag: 'الفصل 5', q: 'ارتفاع قيمة Confidence للقاعدة يعني بالضرورة أنها قاعدة مفيدة.', a: 1, e: 'خطأ — ينبغي النظر أيضاً إلى Support وLift.' },
+            { t: 'tf', tag: 'الفصل 5', q: 'إخفاء هوية الأفراد De-identification من وسائل حماية الخصوصية.', a: 0, e: 'صحيح.' },
+            { t: 'tf', tag: 'الفصل 5', q: 'تنقيب البيانات يعني جمع البيانات وتخزينها فقط.', a: 1, e: 'خطأ — هو اكتشاف المعرفة والأنماط من البيانات.' },
+            { t: 'tf', tag: 'الفصل 8', q: 'في نماذج القرار، المتغيرات غير المسيطر عليها هي التي يحددها متخذ القرار.', a: 1, e: 'خطأ — التي يحددها متخذ القرار هي متغيرات القرار.' },
+            { t: 'tf', tag: 'الفصل 8', q: 'في حالة المخاطرة Risk تكون احتمالات النتائج معروفة أو يمكن تقديرها.', a: 0, e: 'صحيح.' },
+            { t: 'tf', tag: 'الفصل 8', q: 'القيد الملزم Binding Constraint هو الذي يكون المتبقي منه صفراً.', a: 0, e: 'صحيح.' },
+            { t: 'tf', tag: 'الفصل 8', q: 'تُستخدم المحاكاة للحصول على حل أمثل مضمون في جميع الحالات.', a: 1, e: 'خطأ — المحاكاة تجرب البدائل ولا تضمن الحل الأمثل.' },
+            // اختيار من متعدد (26–50)
+            { tag: 'الفصل 1', q: 'مديرة تسأل: لماذا انخفضت مبيعات الشهر الماضي؟ ما نوع التحليلات المستخدم؟', o: ['Prescriptive', 'Predictive', 'Descriptive', 'Simulation'], a: 2, e: 'التحليلات الوصفية Descriptive تشرح ما حدث ولماذا حدث.' },
+            { tag: 'الفصل 1', q: 'بعد أن أعدّت المديرة ثلاثة بدائل وازنت بينها واعتمدت أحدها. ما المرحلة حسب Simon؟', o: ['Choice', 'Intelligence', 'Design', 'Implementation'], a: 0, e: 'مرحلة الاختيار Choice.' },
+            { tag: 'الفصل 1', q: 'ما النظام المسؤول عن تسجيل عملية البيع لحظة حدوثها؟', o: ['OLAP', 'OLTP', 'Data Mart', 'Dashboard'], a: 1, e: 'OLTP مسؤول عن المعاملات اليومية الفورية.' },
+            { tag: 'الفصل 3', q: 'أي مما يلي بيانات ترتيبية Ordinal؟', o: ['رقم الجوال', 'المدينة', 'الوزن بالكيلوغرام', 'مستوى الرضا: منخفض، متوسط، مرتفع'], a: 3, e: 'مستوى الرضا يحتوي على ترتيب واضح.' },
+            { tag: 'الفصل 3', q: 'في القيم 4 و5 و5 و7 و9، ما قيمة الوسيط Median؟', o: ['6', '4', '5', '7'], a: 2, e: 'القيمة الوسطى بعد الترتيب هي 5.' },
+            { tag: 'الفصل 3', q: 'أي مقياس يصف تشتت البيانات حول المتوسط؟', o: ['Standard Deviation', 'Median', 'Mode', 'Mean'], a: 0, e: 'الانحراف المعياري Standard Deviation.' },
+            { tag: 'الفصل 3', q: 'ما الهدف من مرحلة اختزال البيانات Data Reduction؟', o: ['زيادة السجلات المكررة', 'تقليل حجم البيانات مع الحفاظ على المفيد منها', 'حذف جميع البيانات القديمة', 'إخفاء النتائج'], a: 1, e: 'تقليل الحجم مع الإبقاء على المعلومات المفيدة.' },
+            { tag: 'الفصل 4', q: 'خاصية توحيد تنسيق البيانات القادمة من مصادر مختلفة تسمى:', o: ['Time Variant', 'Nonvolatile', 'Subject Oriented', 'Integrated'], a: 3, e: 'التكامل Integrated.' },
+            { tag: 'الفصل 4', q: 'جداول الأبعاد المطبعة إلى عدة جداول مترابطة تميز:', o: ['Star Schema', 'Snowflake Schema', 'Data Lake', 'Flat File'], a: 1, e: 'مخطط ندفة الثلج Snowflake Schema.' },
+            { tag: 'الفصل 4', q: 'تريد المحللة مقارنة مبيعات خمسة فروع في شهر واحد. ما الرسم الأنسب؟', o: ['Bar Chart', 'Line Chart', 'Scatter Plot', 'Gantt Chart'], a: 0, e: 'الرسم بالأعمدة Bar Chart.' },
+            { tag: 'الفصل 4', q: 'قراءة البيانات من قواعد البيانات المصدر تسمى في ETL:', o: ['Transformation', 'Load', 'Extraction', 'Slice'], a: 2, e: 'الاستخراج Extraction.' },
+            { tag: 'الفصل 4', q: 'اختيار مكعب فرعي بتحديد قيم في أكثر من بعد يسمى:', o: ['Roll-up', 'Slice', 'Load', 'Dice'], a: 3, e: 'عملية Dice.' },
+            { tag: 'الفصل 4', q: 'مخزن بيانات ينشأ مباشرةً من المستودع المؤسسي يسمى:', o: ['Independent Data Mart', 'Dependent Data Mart', 'Data Lake', 'OLTP'], a: 1, e: 'Dependent Data Mart.' },
+            { tag: 'الفصل 4', q: 'أي منهج يوصف بأنه من الأسفل إلى الأعلى Bottom-up؟', o: ['Kimball', 'Inmon', 'CRISP-DM', 'Balanced Scorecard'], a: 0, e: 'منهج Kimball.' },
+            { tag: 'الفصل 5', q: 'ما الخطوة التي تلي فهم الأعمال في CRISP-DM؟', o: ['Model Building', 'Deployment', 'Data Understanding', 'Evaluation'], a: 2, e: 'فهم البيانات Data Understanding.' },
+            { tag: 'الفصل 5', q: 'تريد شركة توقع درجة حرارة الغد بالأرقام. ما المهمة المناسبة؟', o: ['Classification', 'Clustering', 'Association', 'Regression'], a: 3, e: 'الانحدار Regression لتوقع قيمة رقمية مستمرة.' },
+            { tag: 'الفصل 5', q: 'في Confusion Matrix: TP=40 وTN=50 وFP=5 وFN=5، ما قيمة Accuracy؟', o: ['40%', '90%', '50%', '95%'], a: 1, e: '(40+50)/100 = 90%.' },
+            { tag: 'الفصل 5', q: 'ما الذي يقيسه Lift في قواعد الارتباط؟', o: ['قوة العلاقة مقارنة بالظهور العشوائي', 'عدد السجلات المفقودة', 'سرعة الخوارزمية', 'حجم قاعدة البيانات'], a: 0, e: 'قوة الارتباط مقارنة بالعشوائية.' },
+            { tag: 'الفصل 5', q: 'خوارزمية k-Means تُستخدم في:', o: ['التصنيف بإشراف', 'قواعد الارتباط', 'Clustering', 'السلاسل الزمنية'], a: 2, e: 'التجميع Clustering.' },
+            { tag: 'الفصل 5', q: 'رسم متفرع تمثل عقده اختبارات على السمات وأوراقه الفئات هو:', o: ['Cube', 'Histogram', 'Dashboard', 'Decision Tree'], a: 3, e: 'شجرة القرار Decision Tree.' },
+            { tag: 'الفصل 5', q: 'متجر استنتج من مشتريات عميلة معلومة حساسة وأرسل لها إعلانات دون علمها. ما المشكلة الرئيسة؟', o: ['بطء النظام', 'انتهاك الخصوصية', 'صغر العينة', 'قلة التخزين'], a: 1, e: 'انتهاك الخصوصية (كما في قصة Target).' },
+            { tag: 'الفصل 8', q: 'في نموذج رياضي، «إجمالي الربح» يمثل:', o: ['متغير نتيجة', 'متغير قرار', 'متغيراً خارج السيطرة', 'قيداً'], a: 0, e: 'متغير نتيجة Result Variable.' },
+            { tag: 'الفصل 8', q: 'ماذا يحدث للأرباح لو زادت تكلفة المواد 8%؟ هذا السؤال مثال على:', o: ['Goal Seeking', 'Clustering', 'What-if Analysis', 'ETL'], a: 2, e: 'تحليل ماذا لو What-if Analysis.' },
+            { tag: 'الفصل 8', q: 'في جدول قرار، عوائد البديل أ (80، -10) والبديل ب (50، 25). ما الاختيار وفق المدخل المتشائم؟', o: ['البديل أ', 'البديل ب', 'كلاهما', 'لا يمكن الاختيار'], a: 1, e: 'أسوأ العوائد -10 و25، والأفضل بينها هو 25 (البديل ب).' },
+            { tag: 'الفصل 8', q: 'أي أسلوب يقوم على التكاثر Reproduction والتقاطع Crossover والطفرة Mutation؟', o: ['Linear Programming', 'Decision Table', 'Goal Seeking', 'Genetic Algorithms'], a: 3, e: 'الخوارزميات الجينية Genetic Algorithms.' }
+        ]);
+
+        const BI_CHAPTERS = [
+            { id: 'bi-ch1', title: 'الفصل 1: مقدمة في ذكاء الأعمال', questions: makeQ('bi1', 'الفصل 1', [
+                { q: 'ما النظام المسؤول عن تسجيل عمليات البيع اليومية لحظياً؟', o: ['OLTP', 'OLAP', 'Data Mart', 'Dashboard'], a: 0, e: 'OLTP لمعالجة المعاملات اليومية.' },
+                { q: 'أي نوع تحليلات يجيب عن سؤال: ماذا يجب أن نفعل؟', o: ['الوصفية', 'التنبؤية', 'الإرشادية', 'الإحصائية'], a: 2, e: 'التحليلات الإرشادية Prescriptive.' },
+                { q: 'في نموذج Simon، تُعدّ البدائل في مرحلة:', o: ['الاستخبار', 'التصميم', 'الاختيار', 'التنفيذ'], a: 1, e: 'مرحلة التصميم Design.' },
+                { q: 'التحليلات التنبؤية Predictive تهتم بـ:', o: ['توقع ما سيحدث مستقبلاً', 'تفسير الماضي فقط', 'حفظ النسخ الاحتياطية', 'تصميم الشاشات'], a: 0, e: 'استخدام البيانات للتنبؤ بالمستقبل.' },
+                { q: 'أحد أهداف مستودع البيانات:', o: ['فصل التحليلات عن أنظمة المعاملات اليومية', 'حذف البيانات التاريخية', 'تعطيل التقارير', 'زيادة التكرار'], a: 0, e: 'لحماية أداء أنظمة OLTP.' }
+            ])},
+            { id: 'bi-ch3', title: 'الفصل 3: تحليل البيانات والوصف الإحصائي', questions: makeQ('bi3', 'الفصل 3', [
+                { q: 'أي مقياس يتأثر بالقيم المتطرفة بشكل كبير؟', o: ['المتوسط الحسابي Mean', 'الوسيط Median', 'المنوال Mode', 'المدى الربيعي'], a: 0, e: 'المتوسط الحسابي حساس للقيم المتطرفة.' },
+                { q: 'رقم الجوال يُصنّف كبيانات:', o: ['اسمية Nominal', 'ترتيبية Ordinal', 'نسبية Ratio', 'فترية Interval'], a: 0, e: 'مجرد رمز للتعريف ولا يقبل العمليات الحسابية.' },
+                { q: 'مقياس يوضح مدى تشتت البيانات حول المتوسط:', o: ['الانحراف المعياري', 'المنوال', 'الوسيط', 'التكرار'], a: 0, e: 'Standard Deviation.' },
+                { q: 'تقليل حجم البيانات مع الحفاظ على المعلومات المفيدة يسمى:', o: ['Data Reduction', 'Data Loss', 'Data Duplication', 'Data Bias'], a: 0, e: 'اختزال البيانات.' }
+            ])},
+            { id: 'bi-ch4', title: 'الفصل 4: مستودع البيانات و ETL', questions: makeQ('bi4', 'الفصل 4', [
+                { q: 'الحرف T في عملية ETL يشير إلى:', o: ['Transformation (التحويل)', 'Transfer', 'Testing', 'Tracking'], a: 0, e: 'استخراج، تحويل، تحميل.' },
+                { q: 'خاصية Nonvolatile تعني أن البيانات:', o: ['لا تُعدل بعد تحميلها', 'تُحذف يومياً', 'تُكتب يدوياً', 'مؤقتة'], a: 0, e: 'بيانات تاريخية ثابتة للقراءة والتحليل.' },
+                { q: 'منهج Kimball يُعرف بأنه:', o: ['من الأسفل إلى الأعلى Bottom-up', 'من الأعلى إلى الأسفل Top-down', 'عشوائي', 'أفقي'], a: 0, e: 'يبدأ بمخازن البيانات ثم المستودع.' },
+                { q: 'أنسب رسم لعرض تطور المبيعات عبر السنوات:', o: ['Line Chart', 'Pie Chart', 'Scatter Plot', 'Histogram'], a: 0, e: 'الرسم الخطي مناسب للسلاسل الزمنية.' }
+            ])},
+            { id: 'bi-ch5', title: 'الفصل 5: تنقيب البيانات والخصوصية', questions: makeQ('bi5', 'الفصل 5', [
+                { q: 'مهمة توقع ما إذا كان العميل سيجدد اشتراكه أم لا هي:', o: ['Classification', 'Clustering', 'Regression', 'ETL'], a: 0, e: 'التصنيف لتوقع فئة معروفة مسبقاً.' },
+                { q: 'تجميع العملاء المتشابهين دون فئات مسبقة يسمى:', o: ['Clustering', 'Classification', 'Regression', 'Cross-validation'], a: 0, e: 'تعلم دون إشراف.' },
+                { q: 'تُقاس دقة التصنيف باستخدام:', o: ['Confusion Matrix وAccuracy', 'حجم القرص الصلب', 'سرعة الإنترنت', 'عدد الأعمدة فقط'], a: 0, e: 'مصفوفة الارتباك على بيانات اختبار.' },
+                { q: 'أحد أهم إجراءات حماية الخصوصية:', o: ['إخفاء الهوية De-identification', 'نشر البيانات للعامة', 'بيع البيانات', 'إلغاء الصلاحيات'], a: 0, e: 'مع أخذ الموافقة الصريحة وتقييد الوصول.' }
+            ])},
+            { id: 'bi-ch8', title: 'الفصل 8: نماذج القرار والبرمجة الخطية', questions: makeQ('bi8', 'الفصل 8', [
+                { q: 'القيد الملزم Binding Constraint يكون المتبقي منه:', o: ['صفراً', 'أكبر من 10', 'سالباً', 'لانهائياً'], a: 0, e: 'تم استهلاك كامل المورد المتاح.' },
+                { q: 'في البرمجة الخطية، ما الذي يحددها متخذ القرار؟', o: ['متغيرات القرار Decision Variables', 'المتغيرات العشوائية', 'النتائج فقط', 'المتبقي'], a: 0, e: 'مثل X1 وX2.' },
+                { q: 'الأداة المستخدمة في Excel لإيجاد الحل الأمثل:', o: ['Solver', 'Filter', 'Chart', 'Pivot Table'], a: 0, e: 'Excel Solver.' },
+                { q: 'المدخل المتشائم (Maximin) يختار:', o: ['أفضل عائد من بين أسوأ العوائد', 'أعلى عائد مطلقاً', 'أقل عائد', 'المتوسط فقط'], a: 0, e: 'لتقليل المخاطر في أسوأ الحالات.' }
+            ])},
+            { id: 'bi-exam', title: 'اختبار شامل (50 سؤالاً: 25 صح وخطأ + 25 متعدد)', badge: 'شامل ⭐', questions: BI_COMPREHENSIVE_50 }
+        ];
+
+        // ================= 2. أمن المعلومات (Ch1–Ch9 × 15 سؤال متوسط لصعب = 135 سؤالاً) =================
+        function buildSecurityChapter(chNum, topicTitle, focusConcept) {
+            return makeQ(`sec${chNum}`, `Ch${chNum}`, [
+                { q: `في سياق "${topicTitle}"، أي مبدأ من مثلث أمن المعلومات (CIA Triad) يتأثر مباشرة عند ${focusConcept} دون تصريح؟`, o: ['السرية (Confidentiality) والنزاهة (Integrity)', 'السرعة فقط', 'قابلية الطباعة', 'تكلفة الأجهزة'], a: 0, e: 'الوصول أو التعديل غير المصرح به يخل بالسرية أو النزاهة.' },
+                { q: `عند تطبيق ضوابط الحماية المتقدمة لـ "${topicTitle}"، ما الأسلوب الأكثر فاعلية لتقليل سطح الهجوم؟`, o: ['مبدأ أقل صلاحية والدفاع متعدد الطبقات', 'منح صلاحية مدير للجميع', 'إيقاف التحديثات الأمنية', 'مشاركة كلمات المرور'], a: 0, e: 'الدفاع في العمق (Defense in Depth) يحد من أثر أي اختراق.' },
+                { q: `أي مما يلي يُعد من أخطر المخاطر التشغيلية المرتبطة بـ "${topicTitle}" في البيئات المؤسسية؟`, o: ['سوء الإعدادات (Misconfiguration) وغياب المراقبة المستمرة', 'استخدام شاشات كبيرة', 'تعدد اللغات', 'انخفاض سطوع الشاشة'], a: 0, e: 'أخطاء الإعدادات وضعف الرصد تسمح ببقاء الثغرات.' },
+                { q: `لماذا لا يكفي الاعتماد على جدار ناري فقط لحماية "${topicTitle}"؟`, o: ['لأنه لا يكشف الهجمات الداخلية أو المشفرة أو أخطاء المستخدمين', 'لأنه يستهلك مساحة تخزين كبيرة', 'لأنه يمنع البريد الإلكتروني دائماً', 'لأنه يعمل في وضع عدم الاتصال فقط'], a: 0, e: 'الأمن يتطلب تكاملاً بين السياسات، والتدريب، والمراقبة، والضوابط التقنية.' },
+                { q: `في تقييم المخاطر لـ "${topicTitle}"، تُحسب قيمة الخطر (Risk) غالباً من خلال:`, o: ['احتمالية الحدوث × حجم الأثر المحتمل', 'عدد الموظفين ÷ عدد الأجهزة', 'سعر النظام + تكلفة الكهرباء', 'عدد ساعات العمل اليومية'], a: 0, e: 'Risk = Likelihood × Impact.' },
+                { q: `أي إجراء يُصنّف كضابط وقائي (Preventive Control) ضمن "${topicTitle}"؟`, o: ['تطبيق المصادقة متعددة العوامل (MFA) وتقوية الإعدادات', 'كتابة تقرير بعد وقوع الاختراق', 'شراء أجهزة بديلة بعد التلف', 'حذف السجلات القديمة'], a: 0, e: 'الضوابط الوقائية تمنع وقوع الحادثة قبل حدوثها.' },
+                { q: `أي إجراء يُصنّف كضابط كاشف (Detective Control) ضمن "${topicTitle}"؟`, o: ['أنظمة كشف التسلل (IDS) وتحليل السجلات (SIEM)', 'سياسة كلمات المرور القوية', 'الأقفال المادية للأبواب', 'التدريب المسبق'], a: 0, e: 'الضوابط الكاشفة ترصد الأنشطة غير الطبيعية.' },
+                { q: `ما الغرض من الفصل بين الصلاحيات (Separation of Duties) في "${topicTitle}"؟`, o: ['منع شخص واحد من التحكم الكامل بدورة حساسة أو إخفاء التلاعب', 'تقليل عدد المستخدمين', 'زيادة سرعة الشبكة', 'إلغاء الحاجة للمراجعة'], a: 0, e: 'يمنع الاحتيال والأخطاء الفردية الحرجة.' },
+                { q: `أي ممارسة ترفع موثوقية الاستجابة في "${topicTitle}"؟`, o: ['المراجعة الدورية للثغرات وتحديث خطة الاستجابة للحوادث', 'تأجيل التحديثات لعام كامل', 'الاعتماد على الذاكرة الشخصية', 'إلغاء النسخ الاحتياطي'], a: 0, e: 'المراجعة المستمرة وتحديث الخطط ضروريان.' },
+                { q: `أي خيار يمثل أفضل تعامل عند اكتشاف ثغرة حرجة مرتبطة بـ "${topicTitle}"؟`, o: ['تقييم الأثر، تطبيق التحديث أو التخفيف، ثم التحقق وتوثيق الحادثة', 'تجاهلها إن لم تُستغل بعد', 'نشر تفاصيلها للعامة فوراً', 'إيقاف جميع الأنظمة للأبد'], a: 0, e: 'الإدارة المنظمة للثغرات تحمي المؤسسة.' },
+                { t: 'tf', q: `السرية (Confidentiality) في "${topicTitle}" تضمن عدم تعديل البيانات أثناء النقل.`, a: 1, e: 'خطأ — منع التعديل هو النزاهة (Integrity).' },
+                { t: 'tf', q: `التحقق من الهوية (Authentication) يسبق منح الصلاحيات (Authorization) دائماً.`, a: 0, e: 'صحيح — يجب إثبات الهوية أولاً.' },
+                { t: 'tf', q: `التشفير المتماثل يحقق أماناً أعلى في تبادل المفاتيح عبر الإنترنت مقارنة بغير المتماثل دون قناة آمنة.`, a: 1, e: 'خطأ — التشفير غير المتماثل يحل مشكلة تبادل المفاتيح.' },
+                { t: 'tf', q: `تطبيق النسخ الاحتياطي المعزول (Offline Backup) يعزز التوافر (Availability) ويقلل أثر هجمات الفدية.`, a: 0, e: 'صحيح.' },
+                { t: 'tf', q: `الاعتماد على الأدوات التقنية وحدها في "${topicTitle}" يلغي الحاجة لوعي المستخدمين وسياسات الحوكمة.`, a: 1, e: 'خطأ — العنصر البشري والسياسات ركيزتان أساسيتان.' }
+            ]);
+        }
+
+        const SECURITY_CHAPTERS = [
+            { id: 'sec-ch1', title: 'Ch1: مفاهيم أمن المعلومات ومثلث CIA', questions: buildSecurityChapter(1, 'مفاهيم أمن المعلومات ومثلث CIA', 'كشف أو تعديل البيانات الحساسة') },
+            { id: 'sec-ch2', title: 'Ch2: إدارة المخاطر والتهديدات الأمنية', questions: buildSecurityChapter(2, 'إدارة المخاطر والتهديدات', 'استغلال نقاط الضعف') },
+            { id: 'sec-ch3', title: 'Ch3: التحكم في الوصول والمصادقة', questions: buildSecurityChapter(3, 'التحكم في الوصول والمصادقة', 'تجاوز صلاحيات الدخول') },
+            { id: 'sec-ch4', title: 'Ch4: التشفير وحماية البيانات', questions: buildSecurityChapter(4, 'التشفير وحماية البيانات', 'اعتراض البيانات غير المشفرة') },
+            { id: 'sec-ch5', title: 'Ch5: أمن الشبكات والبروتوكولات', questions: buildSecurityChapter(5, 'أمن الشبكات والبروتوكولات', 'التنصت على حركة الشبكة') },
+            { id: 'sec-ch6', title: 'Ch6: البرمجيات الخبيثة والهجمات السيبرانية', questions: buildSecurityChapter(6, 'البرمجيات الخبيثة والهجمات', 'انتشار برمجية فدية أو تصيد') },
+            { id: 'sec-ch7', title: 'Ch7: الجدران النارية وأنظمة IDS/IPS', questions: buildSecurityChapter(7, 'الجدران النارية وأنظمة كشف التسلل', 'تمرير حزم خبيثة عبر المنافذ') },
+            { id: 'sec-ch8', title: 'Ch8: أمن التطبيقات والويب', questions: buildSecurityChapter(8, 'أمن التطبيقات والويب', 'حقن مدخلات غير موثوقة') },
+            { id: 'sec-ch9', title: 'Ch9: الحوكمة والسياسات والاستجابة للحوادث', questions: buildSecurityChapter(9, 'الحوكمة والاستجابة للحوادث', 'تأخر احتواء حادثة أمنية') }
+        ];
+
+        // ================= 3. الابتكار والتقنيات الناشئة (MIS1508: 11 موضوعاً بدون مقالي) =================
+        const INNO_CHAPTERS = [
+            { id: 'inno-t1', title: '1. مفهوم الابتكار وأنواعه وأهميته', questions: makeQ('in1', 'الموضوع 1', [
+                { q: 'ما التعريف الأدق للابتكار؟', o: ['إيجاد فكرة دون تطبيقها', 'إدخال فكرة أو عملية أو منتج جديد أو محسن وإتاحته بشكل مفيد', 'شراء أحدث التقنيات', 'تسجيل براءة اختراع فقط'], a: 1, e: 'الابتكار تحويل الفكرة إلى قيمة مفيدة ومتاحة.' },
+                { q: 'ماذا يعني الاختراع؟', o: ['إيجاد شيء جديد', 'تغيير طريقة البيع', 'توسيع الإنتاج', 'قياس الأثر'], a: 0, e: 'الاختراع هو الفكرة أو الشيء الجديد.' },
+                { q: 'تقدم سبوتيفاي خدمة مجانية وأخرى مدفوعة. ماذا يسمى هذا النموذج؟', o: ['الفريميوم', 'التمويل الجماعي', 'المنصة كخدمة', 'الاستثمار العميل'], a: 0, e: 'Freemium.' },
+                { q: 'تربط أوبر الركاب بالسائقين عبر منصة. هذا مثال على:', o: ['ابتكار المنتج', 'ابتكار العملية', 'الاختراع', 'ابتكار نموذج العمل'], a: 3, e: 'ابتكار نموذج العمل.' },
+                { t: 'tf', q: 'الاختراع والابتكار مصطلحان متطابقان تماماً.', a: 1, e: 'خطأ — الاختراع فكرة جديدة، والابتكار جعلها مفيدة ومتاحة.' },
+                { t: 'tf', q: 'الزراعة بدون تربة لدى أيروفارمز مثال على ابتكار العملية.', a: 0, e: 'صحيح.' }
+            ])},
+            { id: 'inno-t2', title: '2. دوافع الابتكار وتحدياته وثقافته ودورة حياته', questions: makeQ('in2', 'الموضوع 2', [
+                { q: 'ما أكبر عقبة تواجه المبتكرين؟', o: ['الحصول على التمويل الكافي', 'نقص الأفكار', 'اختيار اسم الشركة', 'كثرة الموظفين'], a: 0, e: 'التمويل أكبر عقبة.' },
+                { q: 'كم مشروعاً جديداً يفشل من كل اثني عشر مشروعاً؟', o: ['ستة', 'ثمانية', 'أحد عشر', 'اثنا عشر'], a: 2, e: '11 من كل 12 مشروعاً.' },
+                { q: 'في أي مرحلة يُبنى النموذج الأولي للمنتج أو الخدمة؟', o: ['التصور', 'التطوير', 'التقييم', 'التوسع'], a: 1, e: 'مرحلة التطوير.' },
+                { t: 'tf', q: 'التعلم من الفشل جزء من ثقافة الابتكار.', a: 0, e: 'صحيح.' },
+                { t: 'tf', q: 'تتكون دورة حياة الابتكار من أربع مراحل.', a: 1, e: 'خطأ — ست مراحل.' }
+            ])},
+            { id: 'inno-t3', title: '3. استراتيجيات تبني التقنيات الناشئة', questions: makeQ('in3', 'الموضوع 3', [
+                { q: 'من كم خطوة يتكون إطار غارتنر لتبني التقنيات الناشئة؟', o: ['خطوتان', 'أربع خطوات', 'خمس خطوات', 'ثلاث خطوات'], a: 3, e: 'ثلاث خطوات.' },
+                { q: 'مؤسسة تملك ميزة المبادر الأول بمخاطرة عالية وفرصة ربح عالية:', o: ['الرائد', 'المتابع السريع', 'المتبني المتأخر', 'العميل التجريبي'], a: 0, e: 'الرائد (Pioneer).' },
+                { q: 'ما نقطة البداية المثالية عند تقييم حالات استخدام التقنية؟', o: ['قيمة عالية وجدوى منخفضة', 'قيمة عالية وجدوى عالية', 'قيمة منخفضة وجدوى عالية', 'قيمة منخفضة وجدوى منخفضة'], a: 1, e: 'قيمة عالية وجدوى عالية.' },
+                { t: 'tf', q: 'المشروع التجريبي يقلل المخاطر قبل التوسع.', a: 0, e: 'صحيح.' }
+            ])},
+            { id: 'inno-t4', title: '4. الذكاء الاصطناعي وتعلم الآلة', questions: makeQ('in4', 'الموضوع 4', [
+                { q: 'تعلم الآلة (ML) هو:', o: ['مرادف كامل لـ AI', 'أوسع من AI', 'فرع من الذكاء الاصطناعي يتعلم الأنماط من البيانات', 'تخزين سحابي'], a: 2, e: 'فرع من AI.' },
+                { q: 'أي نوع من الذكاء الاصطناعي هو الأكثر شيوعاً حالياً؟', o: ['الضيق', 'العام', 'الخارق', 'الكمومي'], a: 0, e: 'الضيق Narrow AI.' },
+                { q: 'صعوبة فهم كيفية اتخاذ النموذج لقراراته تعبر عن تحدي:', o: ['الشفافية', 'جودة البيانات', 'الخصوصية', 'البطالة'], a: 0, e: 'الشفافية.' },
+                { t: 'tf', q: 'الذكاء الاصطناعي الخارق مستخدم حالياً في المستشفيات.', a: 1, e: 'خطأ — نظري فقط.' }
+            ])},
+            { id: 'inno-t5', title: '5. إنترنت الأشياء', questions: makeQ('in5', 'الموضوع 5', [
+                { q: 'ما الترتيب الصحيح لخطوات عمل إنترنت الأشياء؟', o: ['الاستشعار، الاتصال، التحليل، الفعل', 'الاتصال، الاستشعار، الفعل، التحليل', 'التحليل، الاستشعار، الاتصال، الفعل', 'الفعل، التحليل، الاتصال، الاستشعار'], a: 0, e: 'الاستشعار ← الاتصال ← التحليل ← الفعل.' },
+                { q: 'أي طبقة تنقل البيانات من المستشعرات إلى الخوادم؟', o: ['طبقة الشبكة', 'المعالجة', 'التطبيقات', 'الاستشعار'], a: 0, e: 'طبقة الشبكة.' },
+                { t: 'tf', q: 'يتكون نظام إنترنت الأشياء من أربع طبقات.', a: 0, e: 'صحيح.' }
+            ])},
+            { id: 'inno-t6', title: '6. البلوكتشين والسجلات الموزعة', questions: makeQ('in6', 'الموضوع 6', [
+                { q: 'عدم وجود جهة مركزية تتحكم في البيانات يعبر عن خاصية:', o: ['الشفافية', 'الأمان', 'اللامركزية', 'عدم القابلية للتغيير'], a: 2, e: 'اللامركزية.' },
+                { q: 'ماذا يحدث بعد التحقق من المعاملة مباشرة؟', o: ['تُحذف', 'تُرسل للبنك المركزي', 'تُلغى الكتلة', 'تُسجل في كتلة جديدة'], a: 3, e: 'تُسجل في كتلة جديدة.' },
+                { t: 'tf', q: 'تقلل البلوكتشين الاعتماد على الوسطاء.', a: 0, e: 'صحيح.' }
+            ])},
+            { id: 'inno-t7', title: '7. البيانات الضخمة والحوسبة السحابية', questions: makeQ('in7', 'الموضوع 7', [
+                { q: 'ما الخصائص الثلاث للبيانات الضخمة (Three Vs)؟', o: ['القيمة والرؤية والتحقق', 'الحجم والتنوع والسرعة', 'الحجم واللون والسرعة', 'التنوع والتكلفة والأمان'], a: 1, e: 'Volume, Variety, Velocity.' },
+                { q: 'نموذج SaaS يعني:', o: ['تأجير الخوادم فقط', 'بيئة تطوير للمبرمجين', 'تقديم التطبيقات عبر الإنترنت دون تثبيتها', 'بيع الحواسيب'], a: 2, e: 'Software as a Service.' },
+                { t: 'tf', q: 'البيانات غير المنظمة تشكل النسبة الأكبر.', a: 0, e: 'صحيح.' }
+            ])},
+            { id: 'inno-t8', title: '8. الطباعة ثلاثية الأبعاد', questions: makeQ('in8', 'الموضوع 8', [
+                { q: 'ما الترتيب الصحيح لمراحل الطباعة ثلاثية الأبعاد؟', o: ['التقطيع، التصميم، التشطيب، الطباعة', 'الطباعة، التصميم، التقطيع، التشطيب', 'التصميم، الطباعة، التقطيع، التشطيب', 'التصميم، التقطيع، الطباعة، التشطيب'], a: 3, e: 'التصميم ← التقطيع ← الطباعة ← التشطيب.' },
+                { q: 'أي تقنية هي الأقل تكلفة لجامعة بميزانية محدودة؟', o: ['FDM', 'SLA', 'SLS', 'DLP'], a: 0, e: 'FDM.' },
+                { t: 'tf', q: 'المادة الخام في تقنية SLA هي المسحوق.', a: 1, e: 'خطأ — الراتنج السائل.' }
+            ])},
+            { id: 'inno-t9', title: '9. الروبوتات', questions: makeQ('in9', 'الموضوع 9', [
+                { q: 'ما الفوائد الرئيسية الثلاث للروبوتات؟', o: ['الإنتاجية والتسويق والتصدير', 'السلامة والشهرة والتوفير', 'السرعة والتنوع والحجم', 'الإنتاجية والسلامة والتوفير'], a: 3, e: 'الإنتاجية، السلامة، التوفير.' },
+                { q: 'مصطلح "وادي الغرابة" يتعلق بـ:', o: ['اختبار الطائرات', 'فجوة المهارات', 'استجابة الناس العاطفية لتشابه الروبوت مع البشر', 'صعوبة البرمجة'], a: 2, e: 'رد فعل عاطفي تجاه الشبه الكبير بالبشر.' },
+                { t: 'tf', q: 'تستطيع الروبوتات الزراعية أداء الرش والحصاد الانتقائي.', a: 0, e: 'صحيح.' }
+            ])},
+            { id: 'inno-t10', title: '10. الواقع المعزز والافتراضي والمختلط', questions: makeQ('in10', 'الموضوع 10', [
+                { q: 'ما المصطلح الشامل للواقع المعزز والافتراضي والمختلط؟', o: ['الواقع الرقمي', 'الواقع الممتد (XR)', 'الواقع المباشر', 'الواقع الحسي'], a: 1, e: 'Extended Reality.' },
+                { q: 'ما الفرق الأساسي بين الواقع الافتراضي والمعزز؟', o: ['المعزز يحجب الواقع', 'كلاهما يحجب الواقع', 'الافتراضي يحجب العالم الحقيقي والمعزز يضيف إليه', 'الافتراضي للهاتف فقط'], a: 2, e: 'VR يحجب، AR يضيف.' },
+                { t: 'tf', q: 'يدمج الواقع المختلط العالمين الحقيقي والرقمي.', a: 0, e: 'صحيح.' }
+            ])},
+            { id: 'inno-t11', title: '11. دراسات حالة النجاح والفشل', questions: makeQ('in11', 'الموضوع 11', [
+                { q: 'اخترعت الكاميرا الرقمية ثم تجاهلتها خوفاً على مبيعات الأفلام. ما الشركة؟', o: ['كوداك', 'جوجل', 'تيرانوس', 'أبل'], a: 0, e: 'كوداك.' },
+                { q: 'ما أول توصية لتجنب فشل الابتكار؟', o: ['شراء أحدث التقنيات', 'مصدر تمويل واحد', 'العمل دون شركاء', 'البدء بالمشكلة وليس بالتقنية'], a: 3, e: 'ابدأ بالمشكلة الحقيقية.' },
+                { t: 'tf', q: 'تبدأ الابتكارات الفاشلة بالتقنية ثم تبحث لها عن مشكلة.', a: 0, e: 'صحيح.' }
+            ])}
+        ];
+
+        // ================= 4. أساسيات نظم التشغيل (OSF) مع بطاقات مراجعة تفاعلية =================
+        const OSF_STUDY_GUIDES = {
+            'osf-ch3': `
+                <div class="bg-white dark:bg-slate-900 rounded-3xl border border-sky-200 dark:border-sky-800/60 p-5 shadow-sm space-y-5">
+                    <h3 class="text-lg font-black text-sky-700 dark:text-sky-400 flex items-center gap-2">🧩 ملخص مركّز: الفصل 3 (العمليات)</h3>
+                    <!-- مخطط حالات العملية SVG -->
+                    <div class="overflow-x-auto bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-4 border border-slate-200 dark:border-slate-700">
+                        <p class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-3 text-center">مخطط حالات العملية (Process State Diagram) مع تسمية كل انتقال</p>
+                        <svg viewBox="0 0 720 210" class="w-full max-w-2xl mx-auto h-auto" dir="ltr">
+                            <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#6366f1"/></marker></defs>
+                            <!-- New -->
+                            <rect x="10" y="30" width="90" height="44" rx="12" fill="#e0e7ff" stroke="#6366f1" stroke-width="2"/>
+                            <text x="55" y="57" text-anchor="middle" font-size="13" font-weight="bold" fill="#312e81">New</text>
+                            <!-- Ready -->
+                            <rect x="165" y="30" width="100" height="44" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+                            <text x="215" y="57" text-anchor="middle" font-size="13" font-weight="bold" fill="#14532d">Ready</text>
+                            <!-- Running -->
+                            <rect x="355" y="30" width="110" height="44" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+                            <text x="410" y="57" text-anchor="middle" font-size="13" font-weight="bold" fill="#78350f">Running</text>
+                            <!-- Terminated -->
+                            <rect x="570" y="30" width="120" height="44" rx="12" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+                            <text x="630" y="57" text-anchor="middle" font-size="13" font-weight="bold" fill="#7f1d1d">Terminated</text>
+                            <!-- Waiting -->
+                            <rect x="265" y="140" width="110" height="44" rx="12" fill="#f3e8ff" stroke="#9333ea" stroke-width="2"/>
+                            <text x="320" y="167" text-anchor="middle" font-size="13" font-weight="bold" fill="#581c87">Waiting</text>
+                            <!-- Arrows -->
+                            <line x1="100" y1="52" x2="162" y2="52" stroke="#6366f1" stroke-width="2" marker-end="url(#arr)"/>
+                            <text x="131" y="44" text-anchor="middle" font-size="10" font-weight="bold" fill="#475569">admitted</text>
+                            <line x1="265" y1="45" x2="352" y2="45" stroke="#6366f1" stroke-width="2" marker-end="url(#arr)"/>
+                            <text x="309" y="37" text-anchor="middle" font-size="10" font-weight="bold" fill="#475569">scheduler dispatch</text>
+                            <line x1="355" y1="62" x2="268" y2="62" stroke="#6366f1" stroke-width="2" marker-end="url(#arr)"/>
+                            <text x="311" y="77" text-anchor="middle" font-size="10" font-weight="bold" fill="#475569">interrupt</text>
+                            <line x1="465" y1="52" x2="567" y2="52" stroke="#6366f1" stroke-width="2" marker-end="url(#arr)"/>
+                            <text x="516" y="44" text-anchor="middle" font-size="10" font-weight="bold" fill="#475569">exit</text>
+                            <path d="M410,74 L410,162 L378,162" fill="none" stroke="#6366f1" stroke-width="2" marker-end="url(#arr)"/>
+                            <text x="455" y="128" text-anchor="middle" font-size="10" font-weight="bold" fill="#475569">I/O or event wait</text>
+                            <path d="M265,162 L215,162 L215,77" fill="none" stroke="#6366f1" stroke-width="2" marker-end="url(#arr)"/>
+                            <text x="168" y="128" text-anchor="middle" font-size="10" font-weight="bold" fill="#475569">I/O or event completion</text>
+                        </svg>
+                    </div>
+                    <!-- PCB -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="p-4 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800">
+                            <h4 class="font-black text-indigo-800 dark:text-indigo-300 text-sm mb-2">📌 5 محتويات أساسية في كتلة التحكم في العملية (PCB)</h4>
+                            <ol class="list-decimal list-inside text-xs sm:text-sm font-semibold space-y-1 text-slate-700 dark:text-slate-300">
+                                <li><strong>حالة العملية (Process State):</strong> New, Ready, Running...</li>
+                                <li><strong>عداد البرنامج (Program Counter):</strong> عنوان التعليمة التالية.</li>
+                                <li><strong>سجلات المعالج (CPU Registers):</strong> لحفظ السياق عند المقاطعة.</li>
+                                <li><strong>معلومات الجدولة (CPU Scheduling Info):</strong> أولوية العملية ومؤشرات الصف.</li>
+                                <li><strong>معلومات إدارة الذاكرة (Memory Management Info):</strong> حدود الذاكرة والجداول.</li>
+                            </ol>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800">
+                            <h4 class="font-black text-emerald-800 dark:text-emerald-300 text-sm mb-2">🔄 مسألة المنتج والمستهلك (Producer–Consumer)</h4>
+                            <p class="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 leading-relaxed">
+                                نموذج للتعاون بين العمليات عبر <strong>مخزن مؤقت مشترك (Shared Buffer)</strong>:
+                                <br>• <strong>المنتج (Producer):</strong> يضع البيانات في المخزن، وينتظر إذا كان <em>ممتلئاً</em>.
+                                <br>• <strong>المستهلك (Consumer):</strong> يستهلك البيانات من المخزن، وينتظر إذا كان <em>فارغاً</em>.
+                            </p>
+                        </div>
+                    </div>
+                </div>`,
+            'osf-ch4': `
+                <div class="bg-white dark:bg-slate-900 rounded-3xl border border-indigo-200 dark:border-indigo-800/60 p-5 shadow-sm space-y-5">
+                    <h3 class="text-lg font-black text-indigo-700 dark:text-indigo-400">🧵 ملخص مركّز: الفصل 4 (الخيوط وقانون أمدال)</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-xs sm:text-sm text-right border-collapse rounded-xl overflow-hidden">
+                            <thead class="bg-indigo-600 text-white"><tr><th class="p-2.5">وجه المقارنة</th><th class="p-2.5">العملية (Process)</th><th class="p-2.5">الخيط (Thread)</th></tr></thead>
+                            <tbody class="divide-y divide-slate-200 dark:divide-slate-700 font-semibold">
+                                <tr><td class="p-2.5 font-bold">المساحة الذاكرية</td><td class="p-2.5">مستقلة ومعزولة</td><td class="p-2.5">تتشارك نفس مساحة العملية</td></tr>
+                                <tr><td class="p-2.5 font-bold">تكلفة الإنشاء</td><td class="p-2.5">مرتفعة (ثقيلة)</td><td class="p-2.5">منخفضة (خفيفة الوزن)</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-1.5 text-xs sm:text-sm font-semibold">
+                            <h4 class="font-black text-slate-900 dark:text-white">✅ 3 فوائد لتعدد الخيوط (Multithreading)</h4>
+                            <p>1. <strong>الاستجابة (Responsiveness)</strong> • 2. <strong>مشاركة الموارد</strong> • 3. <strong>الاقتصاد (Economy)</strong> وقابلية التوسع.</p>
+                            <p class="pt-1 text-indigo-700 dark:text-indigo-300"><strong>Concurrency vs Parallelism:</strong> التزامن يعني التقدم في عدة مهام بالتناوب، أما التوازي فيعني تنفيذها في نفس اللحظة على عدة أنوية.</p>
+                        </div>
+                        <!-- حاسبة قانون أمدال التفاعلية -->
+                        <div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 space-y-2">
+                            <h4 class="font-black text-amber-800 dark:text-amber-300 text-sm">⚡ حاسبة قانون أمدال (Amdahl's Law)</h4>
+                            <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm font-bold">
+                                <label>الجزء التسلسلي S (%): <input id="amdahl-s" type="number" min="1" max="100" value="30" oninput="calcAmdahl()" class="w-16 px-2 py-1 rounded-lg border border-amber-300 dark:bg-slate-800 text-center"></label>
+                                <label>عدد الأنوية N: <input id="amdahl-n" type="number" min="1" max="1024" value="1000" oninput="calcAmdahl()" class="w-20 px-2 py-1 rounded-lg border border-amber-300 dark:bg-slate-800 text-center"></label>
+                            </div>
+                            <p id="amdahl-result" class="text-sm font-black text-amber-900 dark:text-amber-200 pt-1">التسريع الأقصى (S=30%): 3.33x</p>
+                        </div>
+                    </div>
+                </div>`,
+            'osf-ch5': `
+                <div class="bg-white dark:bg-slate-900 rounded-3xl border-2 border-rose-300 dark:border-rose-700 p-5 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="text-lg font-black text-rose-700 dark:text-rose-400">🔥 الفصل 5: جدولة المعالج (تركيز عالي للمراجعة)</h3>
+                        <span class="px-3 py-1 rounded-full bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 text-xs font-extrabold">مهم جداً: س14 + س18 + س(ب)</span>
+                    </div>
+                    <!-- مخطط جانت FCFS لسؤال 14 -->
+                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
+                        <p class="text-sm font-black text-slate-800 dark:text-slate-100">📊 مثال مخطط جانت (Gantt Chart) لخوارزمية FCFS (سؤال 14):</p>
+                        <div class="flex w-full rounded-xl overflow-hidden border border-slate-300 dark:border-slate-600 text-center text-xs sm:text-sm font-black" dir="ltr">
+                            <div class="bg-indigo-500 text-white py-3" style="width: 48%">P1 (0 → 24)</div>
+                            <div class="bg-emerald-500 text-white py-3 border-l border-white" style="width: 26%">P2 (24 → 27)</div>
+                            <div class="bg-amber-500 text-white py-3 border-l border-white" style="width: 26%">P3 (27 → 30)</div>
+                        </div>
+                        <p class="text-xs font-semibold text-slate-600 dark:text-slate-300">متوسط وقت الانتظار = (0 + 24 + 27) ÷ 3 = <strong>17</strong>. انتبهي لترتيب الوصول (Arrival Time) دائماً عند الرسم!</p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm font-bold">
+                        <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200">⚠️ <strong>سؤال 18:</strong> راجعي الفرق بين الجدولة الوقائية (Preemptive) وغير الوقائية وحساب Turnaround Time.</div>
+                        <div class="p-3 rounded-xl bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 text-purple-900 dark:text-purple-200">⭐ <strong>سؤال (ب):</strong> ركّزي على رسم Gantt Chart لـ SJF / Round Robin ومقارنة متوسط الانتظار.</div>
+                    </div>
+                </div>`,
+            'osf-ch6': `
+                <div class="bg-white dark:bg-slate-900 rounded-3xl border-2 border-amber-300 dark:border-amber-700 p-5 shadow-sm space-y-2">
+                    <h3 class="text-lg font-black text-amber-700 dark:text-amber-400">🔥 الفصل 6: المزامنة والجمود Deadlock (تركيز عالي للمراجعة)</h3>
+                    <p class="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300">شروط الجمود الأربعة: الاستبعاد المتبادل (Mutual Exclusion)، الاحتجاز والانتظار (Hold and Wait)، عدم الاسترداد (No Preemption)، والانتظار الدائري (Circular Wait).</p>
+                </div>`
+        };
+
+        const OSF_CHAPTERS = [
+            { id: 'osf-ch12', title: 'الفصل 1 و 2: مقدمة وهياكل نظم التشغيل', questions: makeQ('os12', 'الفصل 1-2', [
+                { q: 'ما الدور الأساسي لنظام التشغيل؟', o: ['إدارة موارد الحاسوب وواجهة بين المستخدم والعتاد', 'تصميم المواقع', 'تحرير الفيديو فقط', 'إنتاج الكهرباء'], a: 0, e: 'وسيط يدير الموارد بكفاءة.' },
+                { q: 'أي مكون يُعد قلب نظام التشغيل ويعمل دائماً؟', o: ['النواة Kernel', 'المتصفح', 'المترجم', 'الآلة الحاسبة'], a: 0, e: 'Kernel.' },
+                { t: 'tf', q: 'نظام الند للند يعتمد على خادم مركزي واحد.', a: 1, e: 'خطأ — كل جهاز يعمل كعميل وخادم.' }
+            ])},
+            { id: 'osf-ch3', title: 'الفصل 3: العمليات (مخطط الحالات + PCB + المنتج والمستهلك)', questions: makeQ('os3', 'الفصل 3', [
+                { q: 'عند انتقال العملية من Ready إلى Running يسمى الانتقال:', o: ['scheduler dispatch', 'admitted', 'interrupt', 'exit'], a: 0, e: 'جدولة وتفريغ المعالج للعملية.' },
+                { q: 'أي مما يلي ليس من محتويات كتلة التحكم في العملية (PCB)؟', o: ['لون شاشة المستخدم', 'عداد البرنامج', 'حالة العملية', 'سجلات المعالج'], a: 0, e: 'PCB يحفظ بيانات التحكم فقط.' },
+                { q: 'في مسألة المنتج والمستهلك، ينتظر المستهلك عندما يكون المخزن المؤقت:', o: ['فارغاً', 'ممتلئاً', 'متوسطاً', 'مشفراً'], a: 0, e: 'لا يمكن الاستهلاك من مخزن فارغ.' }
+            ])},
+            { id: 'osf-ch4', title: 'الفصل 4: الخيوط وقانون أمدال (Amdahl)', questions: makeQ('os4', 'الفصل 4', [
+                { q: 'وفق قانون أمدال، إذا كان الجزء التسلسلي 30% فإن التسريع الأقصى يقترب من:', o: ['3.33x', '10x', '1.30x', '30x'], a: 0, e: '1 ÷ 0.30 = 3.33x.' },
+                { q: 'أي نموذج يربط عدة خيوط مستخدم بخيط نواة واحد فقط؟', o: ['Many-to-One', 'One-to-One', 'Many-to-Many', 'Two-Level'], a: 0, e: 'Many-to-One.' },
+                { t: 'tf', q: 'التوازي (Parallelism) يتطلب أكثر من نواة معالجة فعلية.', a: 0, e: 'صحيح.' }
+            ])},
+            { id: 'osf-ch5', title: 'الفصل 5: جدولة المعالج (س14 FCFS + س18 + س ب)', badge: 'تركيز عالي 🔥', questions: makeQ('os5', 'الفصل 5', [
+                { q: 'في خوارزمية FCFS، تُنفذ العمليات حسب:', o: ['ترتيب وصولها أولاً', 'الأقصر وقتاً', 'الأعلى أولوية', 'عشوائياً'], a: 0, e: 'First-Come, First-Served.' },
+                { q: 'ما مشكلة القافلة (Convoy Effect)؟', o: ['انتظار عمليات قصيرة خلف عملية طويلة في FCFS', 'نفاد الذاكرة', 'فشل الإقلاع', 'تعطل القرص'], a: 0, e: 'تحدث غالباً في FCFS.' },
+                { t: 'tf', q: 'خوارزمية SJF غير الوقائية قد تسبب تجويعاً (Starvation) للعمليات الطويلة.', a: 0, e: 'صحيح.' }
+            ])},
+            { id: 'osf-ch6', title: 'الفصل 6: المزامنة والجمود (Deadlock)', badge: 'تركيز عالي 🔥', questions: makeQ('os6', 'الفصل 6', [
+                { q: 'كم شرطاً يجب توفرها معاً لحدوث الجمود (Deadlock)؟', o: ['4 شروط', 'شرطان', '6 شروط', 'شرط واحد'], a: 0, e: 'Mutual Exclusion, Hold & Wait, No Preemption, Circular Wait.' },
+                { t: 'tf', q: 'كسر أحد شروط الجمود الأربعة يكفي لمنع حدوثه.', a: 0, e: 'صحيح.' }
+            ])}
+        ];
+
+        // ================= 5. نظم معلومات الموارد البشرية (HRIS: Ch1 إلى Ch8) =================
+        const HRIS_CHAPTERS = [1, 2, 3, 4, 5, 6, 7, 8].map(n => ({
+            id: `hris-ch${n}`,
+            title: `Ch${n}: نظم معلومات الموارد البشرية – الفصل ${n}`,
+            questions: makeQ(`hr${n}`, `Ch${n}`, [
+                { q: `في الفصل ${n} من نظم معلومات الموارد البشرية، ما الهدف الأساسي من أتمتة عمليات HR؟`, o: ['رفع الكفاءة ودعم اتخاذ القرار', 'زيادة الأوراق', 'إبطاء التوظيف', 'تعقيد البيانات'], a: 0, e: 'تحسين الكفاءة وتوفير معلومات دقيقة.' },
+                { q: `أي مما يلي يدعم تكامل بيانات الموظفين في الفصل ${n}؟`, o: ['قاعدة بيانات مركزية موحدة', 'ملفات ورقية متفرقة', 'دفاتر يدوية', 'رسائل غير مؤرشفة'], a: 0, e: 'قاعدة البيانات المركزية تمنع التكرار.' },
+                { t: 'tf', q: `يساعد نظام HRIS في تقليل الأخطاء البشرية في معالجة بيانات الفصل ${n}.`, a: 0, e: 'صحيح.' },
+                { t: 'tf', q: `حماية خصوصية بيانات الموظفين غير ضرورية في أنظمة HRIS.`, a: 1, e: 'خطأ — أمن وخصوصية البيانات أولوية قصوى.' }
+            ])
+        }));
+
+        // ================= 6. تصميم المواقع الإلكترونية (6 شباتر) =================
+        const WEB_CHAPTERS = [1, 2, 3, 4, 5, 6].map(n => ({
+            id: `web-ch${n}`,
+            title: `الشابتر ${n}: تصميم وتطوير المواقع`,
+            questions: makeQ(`web${n}`, `شابتر ${n}`, [
+                { q: `أي لغة تُستخدم لتحديد هيكل صفحة الويب الأساسية؟`, o: ['HTML', 'SQL', 'Python', 'C++'], a: 0, e: 'HTML لهيكلة المحتوى.' },
+                { q: `أي خاصية تجعل الموقع متجاوباً مع الجوال والآيباد؟`, o: ['Responsive Design', 'Hard Coding', 'Static Width', 'Frames'], a: 0, e: 'التصميم المتجاوب.' },
+                { t: 'tf', q: 'يُستخدم وسم <strong> لإبراز النص دلالياً بخط عريض.', a: 0, e: 'صحيح.' }
+            ])
+        }));
+
+        // ================= البيانات الافتراضية للمواد (بدون نظم المعلومات المالية) =================
+        const DEFAULT_COURSES = [
+            { id: 'bi', name: 'ذكاء الأعمال (BI)', code: 'MIS1751', color: 'indigo', icon: '📊', chapters: BI_CHAPTERS },
+            { id: 'info-security', name: 'أمن المعلومات', code: 'MIS-SEC', color: 'rose', icon: '🛡️', chapters: SECURITY_CHAPTERS },
+            { id: 'innovation', name: 'الابتكار والتقنيات الناشئة', code: 'MIS1508', color: 'purple', icon: '💡', chapters: INNO_CHAPTERS },
+            { id: 'osf', name: 'أساسيات نظم التشغيل', code: 'OSF', color: 'sky', icon: '⚙️', chapters: OSF_CHAPTERS },
+            { id: 'hris', name: 'نظم معلومات الموارد البشرية', code: 'HRIS', color: 'emerald', icon: '👥', chapters: HRIS_CHAPTERS },
+            { id: 'web-design', name: 'تصميم المواقع الإلكترونية', code: 'WEB', color: 'amber', icon: '💻', chapters: WEB_CHAPTERS }
+        ];
+
+        const STORAGE_KEY = 'muyassar_mis_v10_clean';
+        const PROGRESS_KEY = 'muyassar_mis_progress_v10_clean';
+        let courses = [];
+        let progressMap = {}; // { chapterId: { stars, score, total } }
+        let activeCourseId = null;
+        let activeChapterId = null;
+        let quizAnswers = {};
+        let quizFilter = 'all';
+        let quizTimerSeconds = 120;
+        let quizTimerInterval = null;
+        let quizTimerRunning = false;
+
+        // ================= التهيئة وتحميل البيانات =================
+        function initApp() {
+            if (localStorage.getItem('muyassar_dark') === 'true') {
+                document.documentElement.classList.add('dark');
+                document.getElementById('dark-mode-icon').textContent = '☀️';
+            }
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                courses = saved ? JSON.parse(saved) : structuredClone(DEFAULT_COURSES);
+            } catch (e) {
+                courses = structuredClone(DEFAULT_COURSES);
+            }
+            try {
+                const savedProg = localStorage.getItem(PROGRESS_KEY);
+                progressMap = savedProg ? JSON.parse(savedProg) : {};
+            } catch (e) {
+                progressMap = {};
+            }
+            updateHeaderStats();
+            renderCourses();
+        }
+
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(courses));
+            localStorage.setItem(PROGRESS_KEY, JSON.stringify(progressMap));
+            updateHeaderStats();
+        }
+
+        function updateHeaderStats() {
+            const totalStars = Object.values(progressMap).reduce((s, p) => s + (p.stars || 0), 0);
+            document.getElementById('header-stars-badge').textContent = totalStars;
+            const totalChapters = courses.reduce((s, c) => s + (c.chapters?.length || 0), 0);
+            const totalQuestions = courses.reduce((s, c) => s + (c.chapters || []).reduce((cs, ch) => cs + (ch.questions?.length || 0), 0), 0);
+            const statsText = document.getElementById('courses-stats-text');
+            if (statsText) statsText.textContent = `${courses.length} مواد • ${totalChapters} شابتر • ${totalQuestions} سؤال تفاعلي جاهز للمراجعة`;
+        }
+
+        // ================= الوضع الليلي =================
+        function toggleDarkMode() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('muyassar_dark', isDark);
+            document.getElementById('dark-mode-icon').textContent = isDark ? '☀️' : '🌙';
+        }
+
+        // ================= التنقل بين الصفحات =================
+        function showView(view) {
+            if (view !== 'quiz') stopQuizTimer();
+            ['view-courses', 'view-course-detail', 'view-quiz', 'view-stars'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(`view-${view}`).classList.remove('hidden');
+            if (view === 'courses') renderCourses();
+            if (view === 'stars') renderStarsView();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function getColorClasses(color) {
+            const map = {
+                indigo: { border: 'border-t-indigo-500', bg: 'bg-indigo-100 dark:bg-indigo-900/40', text: 'text-indigo-700 dark:text-indigo-300' },
+                purple: { border: 'border-t-purple-500', bg: 'bg-purple-100 dark:bg-purple-900/40', text: 'text-purple-700 dark:text-purple-300' },
+                emerald: { border: 'border-t-emerald-500', bg: 'bg-emerald-100 dark:bg-emerald-900/40', text: 'text-emerald-700 dark:text-emerald-300' },
+                amber: { border: 'border-t-amber-500', bg: 'bg-amber-100 dark:bg-amber-900/40', text: 'text-amber-700 dark:text-amber-300' },
+                rose: { border: 'border-t-rose-500', bg: 'bg-rose-100 dark:bg-rose-900/40', text: 'text-rose-700 dark:text-rose-300' },
+                sky: { border: 'border-t-sky-500', bg: 'bg-sky-100 dark:bg-sky-900/40', text: 'text-sky-700 dark:text-sky-300' }
+            };
+            return map[color] || map.indigo;
+        }
+
+        // ================= عرض المواد =================
+        function renderCourses() {
+            const grid = document.getElementById('courses-grid');
+            grid.innerHTML = courses.map(c => {
+                const col = getColorClasses(c.color);
+                const qCount = (c.chapters || []).reduce((s, ch) => s + (ch.questions?.length || 0), 0);
+                return `
+                    <article onclick="openCourse('${c.id}')" class="card-hover cursor-pointer bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-sm border border-slate-200 dark:border-slate-800 border-t-4 ${col.border} flex flex-col justify-between gap-4">
+                        <div class="flex items-start justify-between gap-3">
+                            <span class="px-3 py-1 rounded-full text-[11px] font-extrabold ${col.bg} ${col.text}">
+                                ${qCount > 0 ? `مفعّل • ${qCount} سؤال` : 'جاهز لإضافة شابتر'}
+                            </span>
+                            <div class="w-12 h-12 rounded-2xl ${col.bg} flex items-center justify-center text-2xl shrink-0">${c.icon || '📘'}</div>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-black text-slate-900 dark:text-white">${c.name}</h3>
+                            <p class="text-xs font-bold text-slate-400 mt-0.5">${c.code || ''}</p>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800 text-xs font-bold">
+                            <span class="text-slate-500 dark:text-slate-400">📚 ${c.chapters.length} شابتر</span>
+                            <span class="${col.text}">دخول ←</span>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // ================= عرض تفاصيل المادة =================
+        function openCourse(courseId) {
+            activeCourseId = courseId;
+            const c = courses.find(x => x.id === courseId);
+            if (!c) return;
+            document.getElementById('course-detail-header').innerHTML = `
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-3xl">${c.icon || '📘'}</div>
+                    <div>
+                        <h2 class="text-2xl font-black text-slate-900 dark:text-white">${c.name}</h2>
+                        <p class="text-sm font-semibold text-slate-500 dark:text-slate-400">${c.chapters.length} شابتر متاح للمراجعة والاختبار</p>
+                    </div>
+                </div>
+            `;
+            const grid = document.getElementById('chapters-grid');
+            grid.innerHTML = c.chapters.length === 0
+                ? `<div class="col-span-full text-center p-10 bg-white dark:bg-slate-900 rounded-3xl border border-dashed border-slate-300 dark:border-slate-700 text-slate-500 font-bold">لا توجد شباتر بعد. اضغطي على "＋ إضافة شابتر للمادة".</div>`
+                : c.chapters.map(ch => {
+                    const prog = progressMap[ch.id];
+                    return `
+                        <div onclick="openQuiz('${c.id}', '${ch.id}')" class="card-hover cursor-pointer bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between gap-3">
+                            <div class="space-y-1.5">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 class="font-black text-slate-900 dark:text-white text-sm sm:text-base">${ch.title}</h3>
+                                    ${ch.badge ? `<span class="px-2 py-0.5 rounded-lg bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 text-[11px] font-extrabold">${ch.badge}</span>` : ''}
+                                </div>
+                                <p class="text-xs font-bold text-slate-500 dark:text-slate-400">${ch.questions.length} سؤال تفاعلي ${prog ? `• أفضل نتيجة: ${prog.score}/${prog.total} ⭐${prog.stars}` : ''}</p>
+                            </div>
+                            <span class="shrink-0 px-3.5 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 text-xs font-extrabold">ابدئي ←</span>
+                        </div>
+                    `;
+                }).join('');
+            showView('course-detail');
+        }
+
+        function backToCourse() {
+            if (activeCourseId) openCourse(activeCourseId);
+            else showView('courses');
+        }
+
+        // ================= مؤقت الاختبار (02:00) =================
+        function renderQuizTimer() {
+            const mins = Math.floor(quizTimerSeconds / 60);
+            const secs = quizTimerSeconds % 60;
+            document.getElementById('quiz-timer-display').textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            const box = document.getElementById('quiz-timer-box');
+            box.className = quizTimerSeconds <= 30
+                ? 'inline-flex items-center gap-2 px-4 py-1.5 rounded-xl bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-700 font-black text-base animate-pulse'
+                : 'inline-flex items-center gap-2 px-4 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-700/60 font-black text-base';
+            document.getElementById('quiz-timer-toggle').textContent = quizTimerRunning ? '⏸ إيقاف مؤقت' : '▶ بدء المؤقت';
+        }
+        function stopQuizTimer() {
+            if (quizTimerInterval) clearInterval(quizTimerInterval);
+            quizTimerInterval = null;
+            quizTimerRunning = false;
+            renderQuizTimer();
+        }
+        function toggleQuizTimer() {
+            if (quizTimerRunning) return stopQuizTimer();
+            if (quizTimerSeconds <= 0) quizTimerSeconds = 120;
+            document.getElementById('quiz-timeup-banner').classList.add('hidden');
+            quizTimerRunning = true;
+            renderQuizTimer();
+            quizTimerInterval = setInterval(() => {
+                quizTimerSeconds--;
+                if (quizTimerSeconds <= 0) {
+                    quizTimerSeconds = 0;
+                    stopQuizTimer();
+                    document.getElementById('quiz-timeup-banner').classList.remove('hidden');
+                    showToast('⏰ انتهى الوقت المحدد (دقيقتان)!');
+                    return;
+                }
+                renderQuizTimer();
+            }, 1000);
+        }
+        function resetQuizTimer() {
+            stopQuizTimer();
+            quizTimerSeconds = 120;
+            document.getElementById('quiz-timeup-banner').classList.add('hidden');
+            renderQuizTimer();
+        }
+
+        // ================= فتح الاختبار =================
+        function openQuiz(courseId, chapterId) {
+            activeCourseId = courseId;
+            activeChapterId = chapterId;
+            quizAnswers = {};
+            quizFilter = 'all';
+            resetQuizTimer();
+            const c = courses.find(x => x.id === courseId);
+            const ch = c?.chapters.find(x => x.id === chapterId);
+            if (!ch) return;
+
+            document.getElementById('quiz-title').textContent = ch.title;
+            document.getElementById('quiz-subtitle').textContent = `${c.name} • ${ch.questions.length} سؤال تفاعلي`;
+            const guideEl = document.getElementById('quiz-study-guide');
+            if (OSF_STUDY_GUIDES[ch.id]) {
+                guideEl.innerHTML = OSF_STUDY_GUIDES[ch.id];
+                guideEl.classList.remove('hidden');
+            } else {
+                guideEl.innerHTML = '';
+                guideEl.classList.add('hidden');
+            }
+            setQuizFilter('all');
+            showView('quiz');
+        }
+
+        function calcAmdahl() {
+            const s = Math.max(1, Math.min(100, Number(document.getElementById('amdahl-s').value || 30))) / 100;
+            const n = Math.max(1, Number(document.getElementById('amdahl-n').value || 1000));
+            const speedup = 1 / (s + (1 - s) / n);
+            const maxS = 1 / s;
+            document.getElementById('amdahl-result').textContent = `التسريع الحالي: ${speedup.toFixed(2)}x | الأقصى النظري: ${maxS.toFixed(2)}x`;
+        }
+
+        function setQuizFilter(filter) {
+            quizFilter = filter;
+            ['all', 'tf', 'mcq'].forEach(f => {
+                const btn = document.getElementById(`filter-${f}`);
+                btn.className = f === filter
+                    ? 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white transition'
+                    : 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition';
+            });
+            renderQuizQuestions();
+        }
+
+        function renderQuizQuestions() {
+            const c = courses.find(x => x.id === activeCourseId);
+            const ch = c?.chapters.find(x => x.id === activeChapterId);
+            if (!ch) return;
+            const list = ch.questions.filter(q => quizFilter === 'all' || q.type === quizFilter);
+            const container = document.getElementById('quiz-questions-container');
+            container.innerHTML = list.map((q, i) => {
+                const chosen = quizAnswers[q.id];
+                const answered = chosen !== undefined;
+                return `
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">سؤال ${i + 1} • ${q.type === 'tf' ? 'صح / خطأ' : 'اختيار من متعدد'}</span>
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300">${q.tag}</span>
+                        </div>
+                        <p class="font-extrabold text-slate-900 dark:text-white text-sm sm:text-base">${q.question}</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            ${q.options.map((opt, idx) => {
+                                let cls = 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 hover:border-indigo-400';
+                                if (answered) {
+                                    if (idx === q.answer) cls = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-200';
+                                    else if (idx === chosen) cls = 'border-rose-500 bg-rose-50 dark:bg-rose-900/30 text-rose-800 dark:text-rose-200';
+                                }
+                                return `<button onclick="answerQuestion('${q.id}', ${idx})" class="text-right px-4 py-2.5 rounded-xl border-2 text-xs sm:text-sm font-bold transition ${cls}">${opt}</button>`;
+                            }).join('')}
+                        </div>
+                        ${answered && q.explanation ? `<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 border-r-4 border-indigo-500">💡 <strong>التوضيح:</strong> ${q.explanation}</div>` : ''}
+                    </div>
+                `;
+            }).join('');
+            updateQuizProgress();
+        }
+
+        function answerQuestion(qId, optIdx) {
+            if (quizAnswers[qId] !== undefined) return;
+            quizAnswers[qId] = optIdx;
+            renderQuizQuestions();
+        }
+
+        function updateQuizProgress() {
+            const c = courses.find(x => x.id === activeCourseId);
+            const ch = c?.chapters.find(x => x.id === activeChapterId);
+            if (!ch) return;
+            const total = ch.questions.length;
+            const answered = Object.keys(quizAnswers).length;
+            const correct = ch.questions.filter(q => quizAnswers[q.id] === q.answer).length;
+            const stars = total > 0 ? Math.round((correct / total) * 5) : 0;
+            const pct = total > 0 ? Math.round((answered / total) * 100) : 0;
+
+            document.getElementById('quiz-progress-text').textContent = `تمت الإجابة: ${answered} / ${total}`;
+            document.getElementById('quiz-score-text').textContent = `الدرجة: ${correct} / ${total} | ⭐ ${stars}`;
+            document.getElementById('quiz-progress-bar').style.width = `${pct}%`;
+
+            if (answered === total && total > 0) {
+                const prev = progressMap[ch.id];
+                if (!prev || correct >= prev.score) {
+                    progressMap[ch.id] = { score: correct, total, stars };
+                    saveState();
+                }
+            }
+        }
+
+        function resetQuiz() {
+            quizAnswers = {};
+            resetQuizTimer();
+            renderQuizQuestions();
+        }
+
+        // ================= لوحة النجوم =================
+        function renderStarsView() {
+            const totalStars = Object.values(progressMap).reduce((s, p) => s + (p.stars || 0), 0);
+            const completed = Object.keys(progressMap).length;
+            document.getElementById('stats-total-stars').textContent = totalStars;
+            document.getElementById('stats-completed-quizzes').textContent = completed;
+            document.getElementById('stats-total-courses').textContent = courses.length;
+
+            document.getElementById('stars-progress-list').innerHTML = courses.map(c => {
+                const totalCh = c.chapters.length;
+                const doneCh = c.chapters.filter(ch => progressMap[ch.id]).length;
+                const pct = totalCh > 0 ? Math.round((doneCh / totalCh) * 100) : 0;
+                return `
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between text-xs sm:text-sm font-bold">
+                            <span>${c.icon || '📘'} ${c.name}</span>
+                            <span class="text-slate-500">${doneCh} / ${totalCh} (${pct}%)</span>
+                        </div>
+                        <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                            <div class="h-full rounded-full bg-gradient-to-l from-indigo-500 to-purple-500 transition-all" style="width:${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function resetAllProgress() {
+            progressMap = {};
+            saveState();
+            renderStarsView();
+            showToast('تمت إعادة تعيين التقدم والنجوم');
+        }
+
+        // ================= إضافة مادة / شابتر =================
+        function openAddCourseModal() { document.getElementById('modal-add-course').classList.remove('hidden'); }
+        function openAddChapterModal() { document.getElementById('modal-add-chapter').classList.remove('hidden'); }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+        function saveNewCourse() {
+            const name = document.getElementById('new-course-name').value.trim();
+            const color = document.getElementById('new-course-color').value;
+            if (!name) return showToast('يرجى إدخال اسم المادة');
+            courses.push({ id: `custom-${Date.now()}`, name, color, icon: '📘', chapters: [] });
+            document.getElementById('new-course-name').value = '';
+            closeModal('modal-add-course');
+            saveState();
+            renderCourses();
+            showToast('تمت إضافة المادة بنجاح');
+        }
+
+        function saveNewChapter() {
+            const title = document.getElementById('new-chapter-title').value.trim();
+            if (!title) return showToast('يرجى إدخال عنوان الشابتر');
+            const c = courses.find(x => x.id === activeCourseId);
+            if (!c) return;
+            c.chapters.push({ id: `ch-${Date.now()}`, title, questions: [] });
+            document.getElementById('new-chapter-title').value = '';
+            closeModal('modal-add-chapter');
+            saveState();
+            openCourse(activeCourseId);
+            showToast('تمت إضافة الشابتر بنجاح');
+        }
+
+        // ================= تصدير واستيراد JSON =================
+        function exportData() {
+            const blob = new Blob([JSON.stringify({ courses, progressMap }, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'muyassar-mis-backup.json';
+            a.click();
+            showToast('تم تصدير النسخة الاحتياطية');
+        }
+
+        function importData(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                try {
+                    const data = JSON.parse(ev.target.result);
+                    if (Array.isArray(data.courses)) courses = data.courses;
+                    if (data.progressMap) progressMap = data.progressMap;
+                    saveState();
+                    renderCourses();
+                    showToast('تم استيراد البيانات بنجاح');
+                } catch {
+                    showToast('ملف JSON غير صالح');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.remove('hidden');
+            setTimeout(() => t.classList.add('hidden'), 2800);
+        }
+
+        window.onload = initApp;
+    </script>
+</body>
+</html>
